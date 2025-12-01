@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Профессиональная коммуникация</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fff8f2, #ffedde);
+            color: #2c3e50;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.07);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(120deg, #e67e22, #f39c12);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        h1 { font-size: 1.75rem; margin-bottom: 6px; font-weight: 600; }
+        .subtitle { font-weight: 300; opacity: 0.95; font-size: 1.05rem; }
+        .test-area { padding: 30px; }
+        .question-container { margin-bottom: 30px; }
+        .question-number { font-weight: bold; color: #d35400; font-size: 1.2rem; margin-bottom: 10px; }
+        .question-text { font-size: 1.25rem; margin-bottom: 20px; line-height: 1.5; }
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .option {
+            display: flex; align-items: center; padding: 14px 20px;
+            background: #fdf9f5; border: 2px solid #fbe9d3; border-radius: 8px;
+            cursor: pointer; transition: all 0.25s;
+        }
+        .option:hover { background: #fbead9; border-color: #f5c791; }
+        .option.selected { background: #fdecd4; border-color: #e67e22; }
+        .option input { margin-right: 12px; transform: scale(1.2); }
+        .controls { display: flex; justify-content: space-between; margin-top: 30px; }
+        button {
+            padding: 12px 28px; font-size: 1rem; font-weight: 600; border: none;
+            border-radius: 8px; cursor: pointer; transition: background 0.3s, transform 0.1s;
+        }
+        button:active { transform: scale(0.98); }
+        #prev-btn { background: #95a5a6; color: white; }
+        #prev-btn:hover { background: #7f8c8d; }
+        #next-btn, #submit-btn { background: #e67e22; color: white; }
+        #next-btn:hover, #submit-btn:hover { background: #d35400; }
+        #submit-btn { display: none; }
+        .result { text-align: center; padding: 40px 30px; display: none; }
+        .result h2 { font-size: 2rem; margin-bottom: 20px; color: #c0392b; }
+        .score { font-size: 1.5rem; font-weight: bold; margin: 20px 0; color: #2c3e50; }
+        .feedback {
+            font-size: 1.1rem; margin-top: 25px; padding: 18px;
+            background: #fff3e0; border-radius: 8px; color: #bf360c;
+            border-left: 4px solid #fb8c00; display: none;
+        }
+        .feedback.show { display: block; }
+        @media (max-width: 600px) {
+            .controls { flex-direction: column; gap: 10px; }
+            button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Профессиональная коммуникация</h1>
+            <p class="subtitle">С учётом социокультурного контекста</p>
+        </header>
+
+        <div class="test-area" id="test-area">
+            <div class="question-container" id="question-container"></div>
+            <div class="controls">
+                <button id="prev-btn" disabled>← Назад</button>
+                <button id="next-btn">Далее →</button>
+                <button id="submit-btn">Завершить тест</button>
+            </div>
+        </div>
+
+        <div class="result" id="result">
+            <h2>Тест завершён!</h2>
+            <div class="score">Ваш результат: <span id="score-value">0</span> из 10</div>
+            <div class="feedback" id="feedback"></div>
+        </div>
+    </div>
+
+    <script>
+        // Функция для перемешивания (Fisher-Yates)
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        const questions = [
+            {
+                text: "Что является ключевым условием профессиональной коммуникации?",
+                options: [
+                    "Использование сложных слов",
+                    "Ясность, грамотность и структурированность речи",
+                    "Максимальная эмоциональность речи",
+                    "Отсутствие логической связи"
+                ],
+                correct: 1
+            },
+            {
+                text: "Какой компонент относится к письменной профессиональной коммуникации?",
+                options: [
+                    "Неофициальные сокращения",
+                    "Использование профессиональной терминологии",
+                    "Эмодзи и сленг",
+                    "Личные сообщения"
+                ],
+                correct: 1
+            },
+            {
+                text: "Что важно учитывать при общении в профессиональной сфере?",
+                options: [
+                    "Только личное мнение",
+                    "Социальный и культурный контекст",
+                    "Только финансовые аспекты",
+                    "Наличие диалекта"
+                ],
+                correct: 1
+            },
+            {
+                text: "Что является ошибкой в профессиональной коммуникации?",
+                options: [
+                    "Учет аудитории",
+                    "Использование делового стиля",
+                    "Недостаточная ясность и отсутствие структуры",
+                    "Использование терминологии"
+                ],
+                correct: 2
+            },
+            {
+                text: "Какой вариант коммуникации соответствует деловому стилю?",
+                options: [
+                    "«Йо, чё делаем?»",
+                    "«Не могли бы вы предоставить данные по проекту?»",
+                    "«Ну там как-нибудь сделаем»",
+                    "«Запроси у кого-то»"
+                ],
+                correct: 1
+            },
+            {
+                text: "Почему важно учитывать культурный контекст?",
+                options: [
+                    "Чтобы выглядеть образованным",
+                    "Чтобы избежать недопонимания и некорректных формулировок",
+                    "Чтобы показать превосходство",
+                    "Чтобы использовать иностранные слова"
+                ],
+                correct: 1
+            },
+            {
+                text: "Что является примером профессиональной устной коммуникации?",
+                options: [
+                    "Обсуждение бытовых вопросов",
+                    "Презентация проекта перед аудиторией",
+                    "Разговор по телефону с друзьями",
+                    "Использование сленга"
+                ],
+                correct: 1
+            },
+            {
+                text: "Какая характеристика относится к грамотной письменной речи?",
+                options: [
+                    "Наличие лишних сокращений",
+                    "Логика, структурность и научный стиль изложения",
+                    "Незавершенность предложений",
+                    "Эмоциональность и разговорный стиль"
+                ],
+                correct: 1
+            },
+            {
+                text: "Что является важным для эффективной коммуникации в команде?",
+                options: [
+                    "Только мнение лидера",
+                    "Обратная связь и активное слушание",
+                    "Использование неофициального стиля",
+                    "Быстрые ответы без анализа"
+                ],
+                correct: 1
+            },
+            {
+                text: "Какой вариант соответствует профессиональной письменной этике?",
+                options: [
+                    "Игнорирование обращений",
+                    "Ответ через неделю",
+                    "Корректное обращение и уважительный тон",
+                    "Ответ только одним словом"
+                ],
+                correct: 2
+            }
+        ];
+
+        let currentQuestion = 0;
+        // Теперь храним не индекс, а сам выбранный текст ответа (надёжнее при перемешивании)
+        let userAnswers = new Array(questions.length).fill(null);
+
+        const questionContainer = document.getElementById('question-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const testArea = document.getElementById('test-area');
+        const resultDiv = document.getElementById('result');
+        const scoreValue = document.getElementById('score-value');
+        const feedbackDiv = document.getElementById('feedback');
+
+        // Перемешиваем варианты ОДИН РАЗ при загрузке (чтобы порядок не менялся при возврате)
+        const shuffledQuestions = questions.map(q => {
+            const indices = [...Array(q.options.length).keys()];
+            const shuffledIndices = shuffleArray(indices);
+            const shuffledOptions = shuffledIndices.map(i => q.options[i]);
+            // Находим позицию правильного ответа в новом порядке
+            const newCorrectIndex = shuffledIndices.indexOf(q.correct);
+            return {
+                text: q.text,
+                options: shuffledOptions,
+                correctIndex: newCorrectIndex,
+                correctText: q.options[q.correct] // сохраняем оригинальный текст правильного ответа
+            };
+        });
+
+        function renderQuestion(index) {
+            const q = shuffledQuestions[index];
+            let optionsHTML = q.options.map((opt, i) => `
+                <label class="option ${userAnswers[index] === opt ? 'selected' : ''}">
+                    <input type="radio" name="answer" value="${opt}" 
+                        ${userAnswers[index] === opt ? 'checked' : ''}>
+                    ${String.fromCharCode(65 + i)}. ${opt}
+                </label>
+            `).join('');
+
+            questionContainer.innerHTML = `
+                <div class="question-number">Вопрос ${index + 1} из ${shuffledQuestions.length}</div>
+                <div class="question-text">${q.text}</div>
+                <div class="options">${optionsHTML}</div>
+            `;
+
+            document.querySelectorAll('.option').forEach((opt, i) => {
+                const input = opt.querySelector('input');
+                if (input) {
+                    opt.addEventListener('click', () => {
+                        userAnswers[index] = q.options[i]; // сохраняем текст выбранного варианта
+                        document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+                        opt.classList.add('selected');
+                        input.checked = true;
+                    });
+                }
+            });
+
+            prevBtn.disabled = index === 0;
+            if (index === shuffledQuestions.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'inline-block';
+            } else {
+                nextBtn.style.display = 'inline-block';
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        function showResult() {
+            let score = 0;
+            for (let i = 0; i < shuffledQuestions.length; i++) {
+                const q = shuffledQuestions[i];
+                if (userAnswers[i] === q.correctText) score++;
+            }
+
+            testArea.style.display = 'none';
+            resultDiv.style.display = 'block';
+            scoreValue.textContent = score;
+
+            let feedback = '';
+            if (score === 10) {
+                feedback = "Безупречно! Вы мастер профессиональной коммуникации: умеете говорить и писать ясно, уважительно, с учётом аудитории и культурного контекста. Такие навыки критически важны при презентациях моделей, написании техдокументации, работе с заказчиками и этическими комитетами.";
+            } else if (score >= 8) {
+                feedback = "Отлично! Вы уверенно владеете нормами делового общения — и в устной, и в письменной форме. Обратите внимание на тонкие аспекты кросс-культурной коммуникации (например, high-context vs low-context культуры).";
+            } else if (score >= 6) {
+                feedback = "Хорошо. Вы понимаете базовые принципы, но стоит потренировать структурирование сообщений и отработку формулировок. Попробуйте правило: «Что? → Зачем? → Как?» при написании писем.";
+            } else if (score >= 4) {
+                feedback = "Удовлетворительно. Рекомендуем изучить основы делового этикета: как писать письма, как формулировать запросы, как давать обратную связь. Начните с книги «Мастер слова» Л. Н. Григорьевой или курса «Деловая переписка» на Coursera.";
+            } else {
+                feedback = "Результат требует работы. В ИИ-сфере технические навыки — лишь 50% успеха. Вторая половина — умение объяснить сложное просто, выслушать, уважать контекст собеседника. Попробуйте переписать одно своё последнее рабочее сообщение по шаблону: Приветствие → Цель → Детали → Призыв к действию → Благодарность.";
+            }
+            feedbackDiv.textContent = feedback;
+            feedbackDiv.classList.add('show');
+        }
+
+        // Инициализация
+        renderQuestion(currentQuestion);
+
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion(currentQuestion);
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestion < shuffledQuestions.length - 1) {
+                currentQuestion++;
+                renderQuestion(currentQuestion);
+            }
+        });
+
+        submitBtn.addEventListener('click', () => {
+            const unanswered = userAnswers.filter(a => a === null).length;
+            if (unanswered > 0) {
+                const proceed = confirm(`Осталось ${unanswered} вопросов без ответа. Завершить тест?`);
+                if (!proceed) return;
+            }
+            showResult();
+        });
+    </script>
+</body>
+</html>
